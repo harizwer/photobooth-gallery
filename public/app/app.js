@@ -765,6 +765,17 @@ async function startBooth() {
   await restoreSessions().catch(() => {});
   setTimeout(aiWarm, 3000);   // load the AI in the background while the start screen shows
 }
+/* The event's own design (the customer's start screen / printing screen). Empty = the default design in Settings. */
+const evDesign = (ev, k) => { const d = ev && ev.settings && ev.settings.design && ev.settings.design[k]; return d && d.src ? d : null; };
+const mediaKind = f => /^video\//.test(f.type) ? 'video' : f.type === 'image/gif' ? 'gif' : 'image';
+function startBgFor(ev = ACTIVE) {
+  if (!can('theme', ev)) return { ...STUDIO_DEFAULT.bg, sub: S.bg.sub };   // Basic: the Raysnap velvet, not the event theme
+  const d = evDesign(ev, 'start'); return d ? { ...S.bg, kind: d.kind, src: d.src, dim: d.dim ?? 30 } : S.bg;
+}
+function printBgFor(ev = ACTIVE) {
+  if (!can('theme', ev)) return { ...STUDIO_DEFAULT.printScreen, on: S.printScreen.on !== false, sec: S.printScreen.sec };   // Basic: the Raysnap design
+  const d = evDesign(ev, 'print'); return d ? { ...S.printScreen, kind: d.kind, src: d.src, dim: d.dim ?? 20 } : S.printScreen;
+}
 function bgMarkup(bg) {
   // "Colour glow": the Raysnap velvet maroon, with a soft glow of the chosen colour
   // "Default": the Raysnap velvet maroon with gold stars, used when the customer has no design of their own
@@ -783,7 +794,7 @@ async function boothLoad() {
   $('#bTitle').textContent = ACTIVE ? ACTIVE.name : '';
   if (!B.session && (musicWanted || (S.music && S.music.on))) musicPlay();   // music only while nobody is using the booth
   const evDate = ACTIVE && ACTIVE.event_date ? new Date(ACTIVE.event_date).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }) : '';
-  const bg = can('theme') ? S.bg : { ...STUDIO_DEFAULT.bg, sub: S.bg.sub };   // Basic: the Raysnap velvet, not the event theme
+  const bg = startBgFor();   // the customer's own design, or the default
   $('#bSub').textContent = [evDate, bg.sub || (evDate ? '' : 'Tap to make memories')].filter(Boolean).join(' · ');
   $('#bBadge').hidden = !S.logo; if (S.logo && $('#bBadge').src !== S.logo) $('#bBadge').src = S.logo;
   $('#bSparks').hidden = !(bg.kind === 'default' || bg.kind === 'color' || !bg.src);   // the gold stars only on the velvet
@@ -1938,7 +1949,7 @@ async function doPrint() {
   s.printCopies = s.copies; startSave(s);
   s.printMsg = 'Getting your print ready…';
   const shot = $('#rvWrap canvas');
-  if (S.printScreen && S.printScreen.on !== false && shot) showPrinting(s, shot); else openDone(s.printMsg, true);
+  if (printBgFor().on !== false && shot) showPrinting(s, shot); else openDone(s.printMsg, true);
   const copies = s.copies, label = `${ACTIVE.name} · ${s.design.name}`, ev = ACTIVE.id;
   try {
     const row = await s.printReady;
@@ -1972,7 +1983,7 @@ function playPs(root, sec) {
   return pic.animate([{ transform: 'translateY(-100%)' }, { transform: 'translateY(0)' }], { duration: sec * 1000, easing: 'linear', fill: 'forwards' });
 }
 function showPrinting(s, shot) {
-  const P = (can('theme') ? S.printScreen : STUDIO_DEFAULT.printScreen) || {}, root = $('#b-print');
+  const P = printBgFor() || {}, root = $('#b-print');
   root.style.setProperty('--ps-ink', paintPs($('#psLayer'), $('#psShade'), P));
   $('#psText').textContent = P.text || 'Printing your photo…'; say('printing');
   const pic = $('#psImg'); pic.src = shot.toDataURL('image/jpeg', .85);
@@ -2330,6 +2341,13 @@ function openEventModal(ev) {
       <label class="tog" style="justify-content:flex-start;gap:10px"><input type="checkbox" id="neVid" ${ev && addonsOf(ev).video ? 'checked' : ''}>Add-on: Video guestbook (+RM${ADDON_VIDEO})</label></div>
     <div class="field">Layouts guests can choose on the tablet<div id="neTpls" style="display:flex;flex-direction:column;gap:6px;max-height:260px;overflow:auto"></div></div>
     <p class="lbl" style="margin:0">Tick one or more. With more than one, guests pick their strip before the photos. Add new frames in the Template editor.</p>
+    <div id="neDsBox" style="border-top:1px solid var(--line);padding-top:12px;display:flex;flex-direction:column;gap:10px">
+      <div><b>🎨 Customer's design</b> <span class="chip" style="margin-left:4px">Standard · VIP</span><br><span class="lbl" style="font-size:12.5px">Has the customer sent their own design? Upload it here for this event only. If not, the tablet uses the default design (Settings).</span></div>
+      ${[['start', 'Start screen', 'Best size 1920 × 1080 (landscape). Event name and buttons go on top.'], ['print', 'Printing screen', 'Shown behind the photo while it prints.']].map(([k, n, tip]) => `<div class="field" data-ds="${k}">${n}
+        <div class="row" style="gap:6px;flex-wrap:wrap"><button type="button" class="pill" data-dsk="def">Default design</button><button type="button" class="pill" data-dsk="own">Customer's design</button></div>
+        <div class="row" data-dsown style="gap:10px;align-items:center;flex-wrap:wrap"><span class="dsthumb" data-dsthumb></span><label class="btn sm" style="cursor:pointer">Upload photo, GIF or video<input type="file" accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm" hidden data-dsfile></label><span class="lbl" style="font-size:12px" data-dsname></span></div>
+        <span class="lbl" style="font-size:12px" data-dsown>${tip}</span></div>`).join('')}
+    </div>
     <div id="nePhBox" style="border-top:1px solid var(--line);padding-top:12px;display:flex;flex-direction:column;gap:10px">
       <label class="tog" style="justify-content:flex-start;gap:10px"><span><b>📱 Table QR</b> <span class="chip" style="margin-left:4px">VIP</span><br><span class="lbl" style="font-size:12.5px">Guests scan a QR on their table, make a 2x6 strip on their own phone with the strip layouts above, then show their code at the booth to print.</span></span><input type="checkbox" id="nePhOn" ${ev && ev.settings && ev.settings.phone && ev.settings.phone.on ? 'checked' : ''}></label>
       <label class="field" for="nePhLim">Strips per phone (0 = no limit)<input class="in mono" id="nePhLim" type="number" min="0" max="20" value="${ev && ev.settings && ev.settings.phone ? +ev.settings.phone.limit || 0 : 2}" style="max-width:120px"></label>
@@ -2341,10 +2359,31 @@ function openEventModal(ev) {
   const drawPkg = () => {
     m.querySelectorAll('#nePkg [data-k]').forEach(b => b.classList.toggle('on', b.dataset.k === nePkg));
     m.querySelector('#nePhBox').hidden = nePkg !== 'vip';   // Table QR is VIP only
+    m.querySelector('#neDsBox').hidden = PACKAGES[nePkg].level < FEAT_LEVEL.theme;   // own design: Standard and VIP
     const v = m.querySelector('#neVid'); v.disabled = nePkg === 'vip'; v.parentNode.style.opacity = nePkg === 'vip' ? .45 : 1;
   };
   m.querySelector('#nePkg').addEventListener('click', e => { const b = e.target.closest('[data-k]'); if (b) { nePkg = b.dataset.k; drawPkg(); } });
   drawPkg();
+  // Customer's design: { start, print } each { kind, src } or null (= default design)
+  const ds = { start: evDesign(ev, 'start'), print: evDesign(ev, 'print') }, dsOwn = { start: !!ds.start, print: !!ds.print };
+  const drawDs = () => m.querySelectorAll('[data-ds]').forEach(box => {
+    const k = box.dataset.ds, d = ds[k];
+    box.querySelectorAll('[data-dsk]').forEach(b => b.classList.toggle('on', (b.dataset.dsk === 'own') === dsOwn[k]));
+    box.querySelectorAll('[data-dsown]').forEach(x => x.hidden = !dsOwn[k]);
+    box.querySelector('[data-dsthumb]').innerHTML = d ? (d.kind === 'video' ? `<video src="${esc(d.src)}" muted autoplay loop playsinline></video>` : `<img src="${esc(d.src)}" alt="">`) : '';
+    box.querySelector('[data-dsname]').textContent = d ? d.src.split('/').pop() : 'No file yet';
+  });
+  drawDs();
+  m.querySelector('#neDsBox').addEventListener('click', e => { const b = e.target.closest('[data-dsk]'); if (!b) return; dsOwn[b.closest('[data-ds]').dataset.ds] = b.dataset.dsk === 'own'; drawDs(); });
+  m.querySelector('#neDsBox').addEventListener('change', async e => {
+    const inp = e.target.closest('[data-dsfile]'); if (!inp) return;
+    const f = inp.files[0], k = inp.closest('[data-ds]').dataset.ds; inp.value = ''; if (!f) return;
+    if (!/^(image\/(jpeg|png|webp|gif)|video\/(mp4|webm))$/.test(f.type)) return toast('Choose a JPG, PNG, GIF, MP4 or WebM file.');
+    if (f.size > 50 * 1048576) return toast('That file is bigger than 50 MB. Use a shorter or smaller video.');
+    const nm = inp.closest('[data-ds]').querySelector('[data-dsname]'); nm.textContent = 'Uploading ' + f.name + '…';
+    try { const path = `u-${USER.id}/ev${k}-${Date.now().toString(36)}.${f.name.split('.').pop().toLowerCase()}`; await upload(path, f, f.type); ds[k] = { kind: mediaKind(f), src: fileUrl(path) }; drawDs(); toast('Uploaded. Press Save to use it for this event.'); }
+    catch (err) { nm.textContent = 'Upload failed'; toast(err.message, 4000); }
+  });
   if (m.querySelector('#nePhQr')) { qr(m.querySelector('#nePhQr'), phoneLink(ev), 110); m.querySelector('#nePhCards').onclick = () => phoneCards(ev).catch(e => toast(e.message, 4000)); m.querySelector('#nePhCopy').onclick = () => navigator.clipboard.writeText(phoneLink(ev)).then(() => toast('Link copied'), () => prompt('Copy this link', phoneLink(ev))); }
   let chosen = ev ? designsFor(ev).map(d => d.id) : null;
   const drawTpls = () => {
@@ -2364,6 +2403,7 @@ function openEventModal(ev) {
     if (!picked.length) return toast('Tick at least one layout');
     const settings = { ...(ev ? ev.settings || {} : {}), type: m.querySelector('#neType').value, templates: picked, package: nePkg, addons: { ...(ev ? addonsOf(ev) : {}), video: m.querySelector('#neVid').checked && nePkg !== 'vip' } }, event_date = m.querySelector('#neDate').value.trim();
     const oldPh = (ev && ev.settings && ev.settings.phone) || {};
+    settings.design = { start: dsOwn.start && ds.start ? ds.start : null, print: dsOwn.print && ds.print ? ds.print : null };
     settings.phone = { on: m.querySelector('#nePhOn').checked, limit: Math.max(0, Math.min(20, Math.round(+m.querySelector('#nePhLim').value || 0))), token: oldPh.token || token(16) };
     try {
       if (ev) check(await sb.from('events').update({ name, event_date, settings, updated_at: new Date().toISOString() }).eq('id', ev.id));
