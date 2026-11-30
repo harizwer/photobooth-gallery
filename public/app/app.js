@@ -74,11 +74,14 @@ const STUDIO_DEFAULT = {
   modes: { photo: true, gif: true, boom: true, video: false },
   capture: { res: '4k', camera: 'dslr', mirror: true, quality: 95, countdown: 3, gap: 2, videoSec: 10, maxCopies: 3, photoGif: true, canonLive: true, originals: true },
   types: [],
+  designV: 1,
 };
 let S = structuredClone(STUDIO_DEFAULT);
 function mergeStudio(d) {
   const o = structuredClone(STUDIO_DEFAULT); d = d || {};
   for (const k of Object.keys(d)) o[k] = (o[k] && typeof o[k] === 'object' && !Array.isArray(o[k])) ? { ...o[k], ...d[k] } : d[k];
+  // Once: the start and printing screens move to the Raysnap default design (customers' own designs now go on each event)
+  if (!(d.designV >= 1)) { Object.assign(o.bg, { kind: 'default', src: '' }); Object.assign(o.printScreen, { kind: 'default', src: '' }); o.designV = 1; }
   return fixOldSettings(o);
 }
 const cachedStudio = store.get('studio', null);
@@ -604,6 +607,7 @@ async function loadEvents() {
 async function loadStudio() {
   const r = await sb.from('studio').select('data').eq('owner', USER.id).maybeSingle();
   S = mergeStudio(r.data && r.data.data); store.set('studio', S); applyBrand();
+  if (r.data && !(r.data.data && r.data.data.designV >= 1)) saveStudio().catch(() => {});   // keep the switch to the Raysnap default
 }
 async function saveStudio() {
   check(await sb.from('studio').upsert({ owner: USER.id, data: S, updated_at: new Date().toISOString() }));
