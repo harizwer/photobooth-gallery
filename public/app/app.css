@@ -354,10 +354,6 @@ th{color:var(--dim);font-weight:500;font-size:12px}
 .pst-knit::before{content:'';position:absolute;top:0;bottom:0;left:24%;right:24%;box-shadow:0 0 50px rgba(0,0,0,.3);
   background:radial-gradient(ellipse 9px 15px at 25% 50%,rgba(120,100,80,.10) 62%,transparent 66%) 0 0/34px 30px,radial-gradient(ellipse 9px 15px at 75% 50%,rgba(120,100,80,.10) 62%,transparent 66%) 0 15px/34px 30px,repeating-linear-gradient(90deg,transparent 0 32px,rgba(120,100,80,.10) 32px 34px),#f4f0ea}
 .pst-knit .bow{position:absolute;left:calc(24% - 34px);top:5%;font-size:clamp(40px,6vw,72px);filter:drop-shadow(0 4px 6px rgba(0,0,0,.2))}
-.pst-raysnap{--rs-gold:#D4AF37;--rs-line:rgba(212,175,55,.45);background:radial-gradient(55% 50% at 50% 42%,#c9a22722 0%,rgba(0,0,0,0) 70%),radial-gradient(70% 60% at 50% 42%,#4a0d1e 0,#2a0612 55%,#16030a 100%)}
-.pst-raysnap .rsframe{display:block}
-.psprev .pst-raysnap .rsframe{inset:8px;border-radius:12px}.psprev .pst-raysnap .rsframe::before{border-radius:12px;border-width:2px}
-.psprev .pst-raysnap .sparks i{transform:scale(.5)}
 .pst-cream{background:radial-gradient(circle at 30% 20%,#fffdf8 0,#f1e9dc 65%)}
 .pst-night{background:radial-gradient(80% 60% at 50% 30%,#2f3352,#0b0c14)}
 .pst-confetti{background:radial-gradient(#ff6f91 2.5px,transparent 3.5px) 0 0/44px 44px,radial-gradient(#ffc93c 2.5px,transparent 3.5px) 22px 22px/44px 44px,radial-gradient(#5ec8f2 2px,transparent 3px) 11px 30px/44px 44px,#fff8f0}
@@ -645,3 +641,10 @@ button.phcode.sm{all:unset;cursor:pointer;font:800 22px/1 var(--mono);letter-spa
 #scanFlash span{font-size:14px;opacity:.85}
 #scanFlash.ok{background:#14532d;border:1px solid #5fd38a;color:#eafff1}
 #scanFlash.bad{background:#5c1414;border:1px solid #ff8a80;color:#fff0ee}
+
+/* Printing screen: the default Raysnap look (velvet maroon, gold frame and stars) */
+.pst-raysnap{background:radial-gradient(70% 60% at 50% 40%,#4a0d1e 0,#2a0612 55%,#16030a 100%)}
+.pst-raysnap::before{content:'';position:absolute;inset:clamp(10px,2.4vmin,24px);border:1.5px solid rgba(212,175,55,.45);border-radius:20px}
+.pst-raysnap i{position:absolute;width:clamp(14px,2.6vmin,26px);aspect-ratio:1;background:#E9C96A;clip-path:polygon(50% 0,58% 42%,100% 50%,58% 58%,50% 100%,42% 58%,0 50%,42% 42%);opacity:.85}
+.pst-raysnap i:nth-child(1){left:14%;top:20%}.pst-raysnap i:nth-child(2){right:15%;top:30%;transform:scale(.7)}.pst-raysnap i:nth-child(3){left:18%;bottom:22%;transform:scale(.6)}.pst-raysnap i:nth-child(4){right:12%;bottom:16%}
+@media (prefers-reduced-motion:no-preference){.pst-raysnap i{animation:rstw 3s ease-in-out infinite}.pst-raysnap i:nth-child(2n){animation-delay:1.4s}}
