@@ -60,7 +60,7 @@ function download(blobOrUrl, name) { const a = document.createElement('a'); a.hr
 const STUDIO_DEFAULT = {
   brand: 'Photobooth Studio', guestFooter: '', logo: '', linkDomain: '',
   printQr: { on: false, pos: 'br' },
-  bg: { kind: 'color', color: '#ff5a26', src: '', dim: 45, sub: '' },
+  bg: { kind: 'default', color: '#ff5a26', src: '', dim: 45, sub: '' },
   stickers: { on: true, packs: ['props', 'love', 'party', 'raya', 'fun'], custom: [], texts: [{ t: 'Selamat Pengantin Baru', font: 'Great Vibes', color: '#ffffff' }] },
   guestbook: { on: false, prompt: 'Write a message for the couple ✍️', auto: false, paper: 'cream', paperSrc: '', screen: '#141416', screenSrc: '', pdfBg: true },
   beautyStep: true, lookStart: { smooth: 0, bright: 0 },
@@ -70,7 +70,7 @@ const STUDIO_DEFAULT = {
   videoBook: { on: false, sec: 20, prompt: 'Say something to the couple! 🎥', montage: { format: 'portrait', bg: 'leather', bgSrc: '', title: 'Video Guestbook', names: '', font: 'Great Vibes', color: '#ffffff' } },
   countdown: { frame: 'none', frameSrc: '', prevBorder: '#ffffff', prevStyle: 'classic', prevSrc: '', prevAnim: 'pop', prevSize: 100, tick: 'beep', tickSrc: '', last: 'beep', lastSrc: '', shutter: 'click', shutterSrc: '', font: 'Geist', color: '#ffffff', stroke: 0, strokeColor: '#000000', size: 100, anim: 'pop', volume: 1 },
   smile: { text: 'Smile!', font: 'Geist', color: '#ffffff', stroke: 0, strokeColor: '#000000', emoji: '', deco: 'none', size: 100, numbers: false },
-  printScreen: { on: true, kind: 'theme', theme: 'knit', src: '', dim: 25, text: 'Printing your photo…', sec: 12 },
+  printScreen: { on: true, kind: 'default', theme: 'knit', src: '', dim: 25, text: 'Printing your photo…', sec: 12 },
   modes: { photo: true, gif: true, boom: true, video: false },
   capture: { res: '4k', camera: 'dslr', mirror: true, quality: 95, countdown: 3, gap: 2, videoSec: 10, maxCopies: 3, photoGif: true, canonLive: true, originals: true },
   types: [],
@@ -767,6 +767,8 @@ async function startBooth() {
 }
 function bgMarkup(bg) {
   // "Colour glow": the Raysnap velvet maroon, with a soft glow of the chosen colour
+  // "Default": the Raysnap velvet maroon with gold stars, used when the customer has no design of their own
+  if (bg.kind === 'default') return { html: '', css: 'radial-gradient(70% 60% at 50% 42%,#4a0d1e 0,#2a0612 55%,#16030a 100%)' };
   if (bg.kind === 'color' || !bg.src) return { html: '', css: `radial-gradient(55% 50% at 50% 42%,${bg.color || '#ff5a26'}26 0%,rgba(0,0,0,0) 70%),radial-gradient(70% 60% at 50% 42%,#4a0d1e 0,#2a0612 55%,#16030a 100%)` };
   return { html: bg.kind === 'video' ? `<video src="${esc(bg.src)}" autoplay muted loop playsinline></video>` : `<img src="${esc(bg.src)}" alt="">`, css: '#0e0e10' };
 }
@@ -784,7 +786,7 @@ async function boothLoad() {
   const bg = can('theme') ? S.bg : { ...STUDIO_DEFAULT.bg, sub: S.bg.sub };   // Basic: the Raysnap velvet, not the event theme
   $('#bSub').textContent = [evDate, bg.sub || (evDate ? '' : 'Tap to make memories')].filter(Boolean).join(' · ');
   $('#bBadge').hidden = !S.logo; if (S.logo && $('#bBadge').src !== S.logo) $('#bBadge').src = S.logo;
-  $('#bSparks').hidden = !(bg.kind === 'color' || !bg.src);   // the gold stars only on the velvet
+  $('#bSparks').hidden = !(bg.kind === 'default' || bg.kind === 'color' || !bg.src);   // the gold stars only on the velvet
   paintBg($('#boothBgLayer'), $('#boothShade'), bg);
   const modes = enabledModes(); const list = modes.length ? modes : ['photo'];
   // One square button per mode, icon only (the staff starts each session)
@@ -1947,11 +1949,11 @@ async function doPrint() {
   } catch (e) { if (B.session === s) { s.printMsg = 'Could not send the print. Please call the attendant.'; $('#printMsg').textContent = s.printMsg; } }
 }
 /* ---------- Printing screen: the guest's photo slides out of a printer slot over the chosen background ---------- */
-const PS_THEMES = { knit: ['Knit rose', '#8a2f3d'], cream: ['Cream', '#5b4a33'], night: ['Night', '#ffffff'], confetti: ['Confetti', '#5b4a33'] };
+const PS_THEMES = { raysnap: ['Raysnap', '#F3DE9A'], knit: ['Knit rose', '#8a2f3d'], cream: ['Cream', '#5b4a33'], night: ['Night', '#ffffff'], confetti: ['Confetti', '#5b4a33'] };
 function paintPs(layer, shade, P) {
-  if (P.kind === 'theme' || !P.src) {
-    const t = PS_THEMES[P.theme] ? P.theme : 'knit', key = 'theme:' + t;
-    if (layer.dataset.k !== key) { layer.innerHTML = `<div class="pstheme pst-${t}">${t === 'knit' ? '<span class="bow">🎀</span>' : ''}</div>`; layer.style.background = ''; layer.dataset.k = key; }
+  if (P.kind === 'default' || P.kind === 'theme' || !P.src) {
+    const t = P.kind === 'default' ? 'raysnap' : PS_THEMES[P.theme] ? P.theme : 'knit', key = 'theme:' + t;
+    if (layer.dataset.k !== key) { layer.innerHTML = `<div class="pstheme pst-${t}">${t === 'knit' ? '<span class="bow">🎀</span>' : t === 'raysnap' ? '<i></i><i></i><i></i><i></i>' : ''}</div>`; layer.style.background = ''; layer.dataset.k = key; }
     shade.style.opacity = 0; return PS_THEMES[t][1];
   }
   paintBg(layer, shade, { kind: P.kind, src: P.src, dim: P.dim ?? 25 }); return '#ffffff';
@@ -3244,7 +3246,9 @@ function renderBgPrev() {
   paintBg($('#bgPrevLayer'), $('#bgPrevShade'), S.bg); $('#bgPrevTitle').textContent = ACTIVE ? ACTIVE.name : '';
   $('#bgDimV').textContent = S.bg.dim + '%';
   $$('#bgKinds .pill').forEach(b => b.classList.toggle('on', b.dataset.k === S.bg.kind));
-  $('#bgUploadRow').hidden = S.bg.kind === 'color'; $('#bgColors').hidden = S.bg.kind !== 'color';
+  $('#bgUploadRow').hidden = S.bg.kind === 'color' || S.bg.kind === 'default'; $('#bgColors').hidden = S.bg.kind !== 'color';
+  $('#bgDim').closest('label').hidden = S.bg.kind === 'default';
+  $('#bgPrev').classList.toggle('isdef', S.bg.kind === 'default');
   $('#bgUploadLbl').textContent = { image: 'Upload photo', gif: 'Upload GIF', video: 'Upload video' }[S.bg.kind] || '';
   $('#bgFile').accept = { image: 'image/jpeg,image/png,image/webp', gif: 'image/gif', video: 'video/mp4,video/webm' }[S.bg.kind] || '';
 }
@@ -3306,7 +3310,7 @@ function renderPsSettings() {
   $('#psOn').checked = P.on !== false; $('#psTextIn').value = P.text || ''; $('#psSec').value = P.sec || 12; $('#psDim').value = P.dim ?? 25; $('#psDimV').textContent = (P.dim ?? 25) + '%';
   $$('#psKinds .pill').forEach(b => b.classList.toggle('on', b.dataset.k === P.kind));
   $$('#psThemes [data-t]').forEach(b => b.classList.toggle('on', b.dataset.t === P.theme));
-  $('#psThemes').hidden = P.kind !== 'theme'; $('#psUploadRow').hidden = P.kind === 'theme'; $('#psDimRow').hidden = P.kind === 'theme';
+  $('#psThemes').hidden = P.kind !== 'theme'; $('#psUploadRow').hidden = P.kind === 'theme' || P.kind === 'default'; $('#psDimRow').hidden = P.kind === 'theme' || P.kind === 'default';
   $('#psUploadLbl').textContent = { image: 'Upload photo', gif: 'Upload GIF', video: 'Upload video' }[P.kind] || '';
   $('#psFile').accept = { image: 'image/jpeg,image/png,image/webp', gif: 'image/gif', video: 'video/mp4,video/webm' }[P.kind] || '';
   $('#psFileName').textContent = P.src ? P.src.split('/').pop() : 'No file yet';

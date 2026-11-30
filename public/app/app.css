@@ -640,3 +640,10 @@ button.phcode.sm{all:unset;cursor:pointer;font:800 22px/1 var(--mono);letter-spa
 #scanFlash span{font-size:14px;opacity:.85}
 #scanFlash.ok{background:#14532d;border:1px solid #5fd38a;color:#eafff1}
 #scanFlash.bad{background:#5c1414;border:1px solid #ff8a80;color:#fff0ee}
+
+/* Printing screen: the default Raysnap look (velvet maroon, gold frame and stars) */
+.pst-raysnap{background:radial-gradient(70% 60% at 50% 40%,#4a0d1e 0,#2a0612 55%,#16030a 100%)}
+.pst-raysnap::before{content:'';position:absolute;inset:clamp(10px,2.4vmin,24px);border:1.5px solid rgba(212,175,55,.45);border-radius:20px}
+.pst-raysnap i{position:absolute;width:clamp(14px,2.6vmin,26px);aspect-ratio:1;background:#E9C96A;clip-path:polygon(50% 0,58% 42%,100% 50%,58% 58%,50% 100%,42% 58%,0 50%,42% 42%);opacity:.85}
+.pst-raysnap i:nth-child(1){left:14%;top:20%}.pst-raysnap i:nth-child(2){right:15%;top:30%;transform:scale(.7)}.pst-raysnap i:nth-child(3){left:18%;bottom:22%;transform:scale(.6)}.pst-raysnap i:nth-child(4){right:12%;bottom:16%}
+@media (prefers-reduced-motion:no-preference){.pst-raysnap i{animation:rstw 3s ease-in-out infinite}.pst-raysnap i:nth-child(2n){animation-delay:1.4s}}
