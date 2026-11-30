@@ -189,6 +189,7 @@ th{color:var(--dim);font-weight:500;font-size:12px}
 /* ---------- Guest phone ---------- */
 #v-guest{align-items:center;justify-content:center;padding-block:28px;padding-left:16px;padding-right:16px}
 .phone{width:min(390px,100%);min-height:780px;border-radius:40px;border:10px solid #2a2a2e;background:radial-gradient(120% 60% at 70% 0%,#2a2a2e 0%,#141416 50%,#0a0a0b 100%);padding:28px 20px 24px;display:flex;flex-direction:column;gap:18px}
+.dsthumb{width:96px;aspect-ratio:16/9;border-radius:8px;overflow:hidden;background:#0e0e10;border:1px solid var(--line2);flex:none}.dsthumb:empty{display:none}.dsthumb img,.dsthumb video{width:100%;height:100%;object-fit:cover;display:block}
 .bgprev{position:relative;aspect-ratio:16/9;max-width:100%;border-radius:14px;overflow:hidden;border:1px solid var(--line2);background:#0e0e10}
 .bglayer{position:absolute;inset:0;background:radial-gradient(70% 70% at 50% 45%,rgba(255,90,38,.35) 0%,rgba(0,0,0,0) 70%),linear-gradient(160deg,#2a2a2e,#0e0e10)}
 .bglayer img,.bglayer video{width:100%;height:100%;object-fit:cover;display:block}
@@ -353,6 +354,10 @@ th{color:var(--dim);font-weight:500;font-size:12px}
 .pst-knit::before{content:'';position:absolute;top:0;bottom:0;left:24%;right:24%;box-shadow:0 0 50px rgba(0,0,0,.3);
   background:radial-gradient(ellipse 9px 15px at 25% 50%,rgba(120,100,80,.10) 62%,transparent 66%) 0 0/34px 30px,radial-gradient(ellipse 9px 15px at 75% 50%,rgba(120,100,80,.10) 62%,transparent 66%) 0 15px/34px 30px,repeating-linear-gradient(90deg,transparent 0 32px,rgba(120,100,80,.10) 32px 34px),#f4f0ea}
 .pst-knit .bow{position:absolute;left:calc(24% - 34px);top:5%;font-size:clamp(40px,6vw,72px);filter:drop-shadow(0 4px 6px rgba(0,0,0,.2))}
+.pst-raysnap{--rs-gold:#D4AF37;--rs-line:rgba(212,175,55,.45);background:radial-gradient(55% 50% at 50% 42%,#c9a22722 0%,rgba(0,0,0,0) 70%),radial-gradient(70% 60% at 50% 42%,#4a0d1e 0,#2a0612 55%,#16030a 100%)}
+.pst-raysnap .rsframe{display:block}
+.psprev .pst-raysnap .rsframe{inset:8px;border-radius:12px}.psprev .pst-raysnap .rsframe::before{border-radius:12px;border-width:2px}
+.psprev .pst-raysnap .sparks i{transform:scale(.5)}
 .pst-cream{background:radial-gradient(circle at 30% 20%,#fffdf8 0,#f1e9dc 65%)}
 .pst-night{background:radial-gradient(80% 60% at 50% 30%,#2f3352,#0b0c14)}
 .pst-confetti{background:radial-gradient(#ff6f91 2.5px,transparent 3.5px) 0 0/44px 44px,radial-gradient(#ffc93c 2.5px,transparent 3.5px) 22px 22px/44px 44px,radial-gradient(#5ec8f2 2px,transparent 3px) 11px 30px/44px 44px,#fff8f0}
