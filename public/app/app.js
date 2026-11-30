@@ -3293,6 +3293,10 @@ function renderBgPrev() {
   $('#bgUploadRow').hidden = S.bg.kind === 'color' || S.bg.kind === 'default'; $('#bgColors').hidden = S.bg.kind !== 'color';
   $('#bgDim').closest('label').hidden = S.bg.kind === 'default';
   $('#bgPrev').classList.toggle('isdef', S.bg.kind === 'default');
+  const sp = $('#bgPrevSparks'); if (!sp.innerHTML) sp.innerHTML = $('#bSparks').innerHTML;
+  sp.hidden = !(S.bg.kind === 'default' || S.bg.kind === 'color' || !S.bg.src);   // stars only on the velvet, like the tablet
+  const d = ACTIVE && ACTIVE.event_date ? new Date(ACTIVE.event_date).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }) : '';
+  $('#bgPrevSub').textContent = [d, S.bg.sub || (d ? '' : 'Tap to make memories')].filter(Boolean).join(' · ');
   $('#bgUploadLbl').textContent = { image: 'Upload photo', gif: 'Upload GIF', video: 'Upload video' }[S.bg.kind] || '';
   $('#bgFile').accept = { image: 'image/jpeg,image/png,image/webp', gif: 'image/gif', video: 'video/mp4,video/webm' }[S.bg.kind] || '';
 }
@@ -3330,7 +3334,7 @@ $('#pqPos').onchange = () => { S.printQr.pos = $('#pqPos').value; renderPq(); };
 $('#bgKinds').addEventListener('click', e => { const b = e.target.closest('[data-k]'); if (!b) return; if (S.bg.kind !== b.dataset.k) { S.bg.src = ''; $('#bgFileName').textContent = 'No file yet'; } S.bg.kind = b.dataset.k; renderBgPrev(); });
 $('#bgColors').addEventListener('click', e => { const b = e.target.closest('[data-c]'); if (!b) return; S.bg.color = b.dataset.c; $$('#bgColors .sw').forEach(x => x.classList.toggle('on', x === b)); renderBgPrev(); });
 $('#bgDim').oninput = () => { S.bg.dim = +$('#bgDim').value; renderBgPrev(); };
-$('#bgSub').addEventListener('input', () => { S.bg.sub = $('#bgSub').value.trim(); });
+$('#bgSub').addEventListener('input', () => { S.bg.sub = $('#bgSub').value.trim(); renderBgPrev(); });
 $('#bgFile').addEventListener('change', async e => {
   const f = e.target.files[0]; e.target.value = ''; if (!f) return;
   const k = S.bg.kind, ok = k === 'video' ? /^video\/(mp4|webm)$/.test(f.type) : k === 'gif' ? f.type === 'image/gif' : /^image\/(jpeg|png|webp)$/.test(f.type);

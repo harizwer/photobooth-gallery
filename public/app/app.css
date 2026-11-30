@@ -506,6 +506,17 @@ th{color:var(--dim);font-weight:500;font-size:12px}
 .sparks i{position:absolute;display:block;aspect-ratio:1;fill:#E9C96A;opacity:.85}
 .sparks svg{display:block;width:100%;height:100%}
 @media (prefers-reduced-motion:no-preference){.sparks i{animation:rstw 3s ease-in-out infinite}}
+/* admin preview of the start screen: same gold frame, stars and title as the tablet */
+#bgPrev{--rs-gold:#D4AF37;--rs-line:rgba(212,175,55,.45)}
+#bgPrev .rsframe{inset:10px;border-radius:12px}#bgPrev .rsframe::before{border-radius:12px;border-width:2px;-webkit-mask-size:22px 22px;mask-size:22px 22px}
+#bgPrev .sparks i{transform:scale(.55)}
+#bgPrev .bgtext{gap:4px;z-index:2}
+.pvbrand{position:absolute;left:24px;top:20px;z-index:2;font-family:'Playfair Display',Georgia,serif;font-weight:700;letter-spacing:.14em;text-transform:uppercase;font-size:10px;color:#E6C35C}
+.pveye{font-family:'Playfair Display',Georgia,serif;letter-spacing:.3em;text-transform:uppercase;color:#E6C35C;font-size:10px}
+.pvtitle{font-family:'Playfair Display',Georgia,serif!important;font-weight:700;font-style:italic;font-size:clamp(24px,4vw,38px)!important;line-height:1.12;background:linear-gradient(180deg,#FFF1C2 0,#E6C35C 45%,#B8862B 80%,#E9CD7A 100%);-webkit-background-clip:text;background-clip:text;color:transparent;padding:0 .08em}
+.pvsub{font-size:12px;color:#E2D0C2;min-height:1em}
+.pvcam{margin-top:10px;width:58px;height:58px;border-radius:24%;display:grid;place-items:center;border:1.5px solid #F0C27A;background:linear-gradient(140deg,#DA8458,#A64F31);color:#fff;box-shadow:0 10px 24px rgba(195,104,70,.45)}
+.pvcam svg{width:46%;height:46%}
 @keyframes rstw{50%{opacity:.25;transform:scale(.7)}}
 .boothbrand{font-family:'Playfair Display',Georgia,serif;font-weight:700;letter-spacing:.14em;text-transform:uppercase;font-size:clamp(14px,2.2vmin,19px);color:#E6C35C}
 #b-attract .boothbrand .logo{display:none}
